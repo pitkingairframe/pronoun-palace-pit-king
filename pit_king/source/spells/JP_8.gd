@@ -1,6 +1,5 @@
 extends Spell
 
-
 var turn_count = 8
 
 func get_save_data():
@@ -20,6 +19,7 @@ func player_turn_started(is_battle_start: bool) -> void:
 		func _ready():
 			if turn_count == 0 and Game.tile_board.restock_locked == false:
 				Game.tile_board.lock_restock(6)
+				
 	)
 	print(turn_count)
 	Game.word_builder.finished_updating_stats.connect(_on_finished_updating_stats)
@@ -35,6 +35,8 @@ func battle_ended():
 	else:
 		turn_count += 2
 	tile_board.unlock_restock()
+	Game.word_builder.intent_container.remove_intents(["king_lock", "king_red_lock", "king_reroll"])
+	
 
 func turn_end():
 	player.rerolled.connect(
@@ -48,11 +50,11 @@ func turn_end():
 
 
 func _on_finished_updating_stats(_words):
-	if turn_count >= 3 and Game.tile_board.restock_locked == false and Game.enemy.id != Enemies.NOBODY:
+	if turn_count >= 3 and Game.tile_board.restock_locked == false and Game.enemy.id != Enemies.NOBODY and Game.enemy.id != null:
 		Game.word_builder.add_intent("king_lock",{count = turn_count})
-	elif turn_count > 0 and Game.tile_board.restock_locked == false and Game.enemy.id != Enemies.NOBODY:
+	elif turn_count > 0 and Game.tile_board.restock_locked == false and Game.enemy.id != Enemies.NOBODY and Game.enemy.id != null:
 		Game.word_builder.add_intent("king_red_lock",{count = turn_count})
-	elif turn_count == 0 and Game.enemy.id != Enemies.NOBODY:
+	elif turn_count == 0 and Game.enemy.id != Enemies.NOBODY and Game.enemy.id != null:
 		Game.word_builder.add_intent("king_reroll")
 
 func set_status_tooltips():
@@ -65,11 +67,12 @@ func get_curse_description() -> String:
 	return super.get_curse_description()
 
 func is_tile_selectable(tile: Tile) -> bool:
-	return not tile.has_status(TileStatus.SPICY) and not tile.has_status(TileStatus.COAL)
+	return not tile.has_status(TileStatus.SPICY) and not tile.has_status(TileStatus.COAL) and not tile.has_status(TileStatus.SHADOW)
 
 func _use(): 
+	
 	var tile = await get_selection()
-
+	
 	if tile == null:
 		_end_use()
 		return

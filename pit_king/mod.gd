@@ -1,20 +1,26 @@
+class_name Pit_King
 extends Mod
 
-var SPELLS: Dictionary[String, String] = {
-	JP_8 = "JP_8",
-	boost_repair = "boost_repair",
-	double_jump = "double_jump",
-	horned_crown = "horned_crown"
+const ID="pit_king"
+const PREFIX=ID+":"
+
+const intent_icon_path:="res://mods/pit_king/arte/intents/"
+
+const SPELLS = {
+	JP_8 = PREFIX+"JP_8",
+	boost_repair = PREFIX+"boost_repair",
+	double_jump = PREFIX+"double_jump",
+	horned_crown = PREFIX+"horned_crown"
 	}
 
-var SPELL_POOL: Dictionary[String, float] = {
+const SPELL_POOL: Dictionary[String, float] = {
 	SPELLS.JP_8: 0.0,
 	SPELLS.boost_repair: 0.0,
-	SPELLS.double_jump: 0.75,
-	SPELLS.horned_crown: 0.5 
+	SPELLS.double_jump: 1.0,
+	SPELLS.horned_crown: 1.0 
 	}
 
-var SPELL_CATEGORIES: Dictionary[String, Array] = {
+const SPELL_CATEGORIES: Dictionary[String, Array] = {
 	Globals.SPELL_CATEGORY.DEFENSIVE: [
 		SPELLS.double_jump
 		],
@@ -26,27 +32,41 @@ var SPELL_CATEGORIES: Dictionary[String, Array] = {
 		],
 		}
 
+const INTENTS:Dictionary[String,String]={
+	KING_LOCK="king_lock",
+	KING_RED_LOCK="king_red_lock",
+	KING_REROLL="king_reroll"
+}
+
+const CHARACTERS: Dictionary[String, String] = {
+	king = PREFIX+"king"
+}
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	pass # Replace with function body.
 
 func _init() -> void:
-	CustomIntent.custom_intent_icons["king_lock"]=load("res://mods/pit_king/arte/intents/LockIntent.png")
-	CustomIntent.custom_intent_icons["king_reroll"]=load("res://mods/pit_king/arte/intents/RerollIntent.png")
-	CustomIntent.custom_intent_icons["king_red_lock"]=load("res://mods/pit_king/arte/intents/RedLockIntent.png")
-	CharacterLoader.add_character("king", "pit_king:JP_8",preload("res://mods/pit_king/arte/characters/PronounPalaceIcons.png"))
-	CharacterLoader.custom_spell_upgrades["pit_king:JP_8"]="pit_king:boost_repair"
-	CharacterLoader.speech_bubbles["king"]=["res://mods/pit_king/arte/bubbles/king_speech_bubble.png","res://mods/pit_king/arte/bubbles/king_speech_bubble_tail.png"]
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+	#CustomIntent.custom_intent_icons["king_lock"]=load("res://mods/pit_king/arte/intents/king_lock.png")
+	#CustomIntent.custom_intent_icons["king_reroll"]=load("res://mods/pit_king/arte/intents/king_reroll.png")
+	#CustomIntent.custom_intent_icons["king_red_lock"]=load("res://mods/pit_king/arte/intents/king_red_lock.png")
+	#CharacterLoader.add_character("king", "pit_king:JP_8",preload("res://mods/pit_king/arte/characters/PronounPalaceIcons.png"))
+	#CharacterLoader.custom_spell_upgrades["pit_king:JP_8"]="pit_king:boost_repair"
+	#CharacterLoader.speech_bubbles["king"]=["res://mods/pit_king/arte/bubbles/king_speech_bubble.png","res://mods/pit_king/arte/bubbles/king_speech_bubble_tail.png"]
 	pass
+# Called every frame. 'delta' is the elapsed time since the previous frame.
 
-func get_spell_ids() -> Array[String]:
-	return namespace_ids(SPELLS.values())
+func register_callbacks(helper: CallbackHelper) -> void:
+	helper.add_callback(Callbacks.REGISTER_SPELLS.MOD,register_spells)
+	helper.add_callback(Callbacks.REGISTER_CHARACTERS.MOD, 
+		_register_characters, Callbacks.BASE_GAME_PRIORITY.FIRST)
 	
-func get_spell_pool(category: String = "") -> Dictionary[String, float]:
-	var category_pool: Array = SPELL_CATEGORIES.get(category, [])
-	var pool := SpellData.get_filtered_spell_pool(SPELL_POOL, category_pool)
-	return namespace_dictionary_ids(pool)
-	
+
+func _register_characters():
+	CharacterRegistry.register(self, CHARACTERS.values())
+	CharacterRegistry.get_data(CHARACTERS.king).set_flag(Globals.CHARACTER_FLAGS.SELECTABLE)
+
+func register_spells():
+	SpellRegistry.register(self,SPELLS.values())
+	SpellRegistry.add_spells_to_pool(SPELL_POOL)
+	SpellRegistry.add_spells_to_categories(SPELL_CATEGORIES)
