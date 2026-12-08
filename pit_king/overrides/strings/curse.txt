@@ -1,2 +1,0 @@
-:JP_8:
-		The selected tile becomes cursed instead. 

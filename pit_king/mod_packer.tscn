@@ -1,7 +1,0 @@
-[gd_scene format=3 uid="uid://cs7xt82cskvdd"]
-
-[ext_resource type="PackedScene" uid="uid://dw5vy4c043mey" path="res://source/autoload/mod_loader/mod_packer.tscn" id="1_5udde"]
-
-[node name="ModPacker" unique_id=2049364679 instance=ExtResource("1_5udde")]
-mod_id = "pit_king"
-pack_name = "pit_king"
